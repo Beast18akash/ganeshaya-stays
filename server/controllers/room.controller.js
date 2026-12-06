@@ -2,6 +2,7 @@
 import Room from "../models/room.js";
 import Hotel from "../models/hotel.js";
 import { v2 as cloudinary } from "cloudinary";
+import mongoose from "mongoose";
 
 export const createRoom = async (req, res) => {
     try {
@@ -84,7 +85,16 @@ export const getOwnerRooms = async (req, res) => {
 export const toggleRoomAvailability = async (req, res) => {
     try {
         const {roomId} = req.body;
-        const roomData = await Room.findById(roomId);
+        if (!mongoose.isValidObjectId(roomId)) {
+            return res.status(400).json({ success: false, message: "Invalid room ID" });
+        }
+
+        const hotel = await Hotel.findOne({ owner: req.user._id });
+        if (!hotel) {
+            return res.status(404).json({ success: false, message: "Room not found" });
+        }
+
+        const roomData = await Room.findOne({ _id: roomId, hotel: hotel._id });
         if(!roomData) {
             return res.status(404).json({ success: false, message: "Room not found" });
         }
