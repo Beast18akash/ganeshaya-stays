@@ -179,7 +179,8 @@ export const getBookingsByUser = async (req,res) => {
 
         return res.json({success:true , bookings});
     } catch (error) {
-        res.json({success: false, message: "Failed to fetch bookings"})
+        console.error("Failed to fetch user bookings:", error);
+        res.status(500).json({success: false, message: "Failed to fetch bookings"})
     }
 }
 
@@ -189,14 +190,23 @@ export const getHotelBookings = async (req,res) => {
      if (!hotel){
         return res.status(404).json({message : "Hotel not found"});
      }
-     const bookings = await Booking.find({hotel : hotel._id}).populate("room hotel user").sort({createdAt : -1});
+     const bookings = await Booking.find({hotel : hotel._id})
+        .populate("room hotel")
+        .populate("user", "fullname email")
+        .sort({createdAt : -1});
     //  Total Bookings 
      const totalBookings = bookings.length;
     //  Total Revenue
-    const totalRevenue = bookings.reduce((acc,booking) => acc + booking.totalPrice,0);
+    const totalRevenue = bookings.reduce((acc, booking) => {
+        if (booking.status === "cancelled" || ["failed", "expired"].includes(booking.paymentStatus)) {
+            return acc;
+        }
+        return acc + booking.totalPrice;
+    }, 0);
     
      return res.json({success:true , dashboardData : {totalBookings,totalRevenue,bookings}});
     } catch (error) {
-        res.json({success: false, message: "Failed to fetch bookings"})
+        console.error("Failed to fetch hotel bookings:", error);
+        res.status(500).json({success: false, message: "Failed to fetch bookings"})
     }
 }
