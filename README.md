@@ -1,254 +1,287 @@
 <div align="center">
- Ganeshaya Stays
- 
-**A full-stack hotel booking platform with secure multi-provider authentication, real-time availability checks, and a dedicated dashboard for hotel owners.**
- 
-[**Live Demo**](https://ganeshayastays.is-a-dev.site) · [Report a Bug](https://github.com/Beast18akash/ganeshaya-stays/issues) · [Architecture](#architecture)
- 
-![React](https://img.shields.io/badge/React_19-20232A?style=flat&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express_5-000000?style=flat&logo=express&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat&logo=mongodb&logoColor=white)
-![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=flat&logo=cloudinary&logoColor=white)
-![Azure](https://img.shields.io/badge/Azure-0078D4?style=flat&logo=microsoftazure&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat&logo=githubactions&logoColor=white)
- 
+
+# Ganeshaya Stays
+
+**A full-stack hotel booking app with room discovery, availability checks, owner tools, and Stripe Checkout.**
+
+[Live demo](https://ganeshayastays.is-a-dev.site) · [GitHub repository](https://github.com/Beast18akash/ganeshaya-stays)
+
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![Express 5](https://img.shields.io/badge/Express-5-222222?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
+![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?logo=stripe&logoColor=white)
+![Helmet](https://img.shields.io/badge/Helmet-security-111111)
+![Zod](https://img.shields.io/badge/Zod-validation-3E67B1)
+![Node test runner](https://img.shields.io/badge/Node.js_test_runner-node%3Atest-339933?logo=nodedotjs&logoColor=white)
+![Azure](https://img.shields.io/badge/Azure-hosting-0078D4?logo=microsoftazure&logoColor=white)
+
 </div>
----
- 
-## Overview
- 
-Ganeshaya Stays lets travelers discover hotel rooms, check availability for their dates, and book a stay. Hotel owners get their own area to register a property, publish rooms with photos and amenities, and track bookings and revenue.
- 
-I built it end to end: the React single-page app, the REST API, the database schema, third-party integrations (OAuth, image hosting, transactional email), and the CI/CD pipelines that deploy it to Azure.
- 
+
+Ganeshaya Stays is a MERN application for browsing hotel rooms and booking dates online. Guests can check availability and pay through Stripe Checkout. Hotel owners can register a property, manage its rooms, and review booking activity. The repository includes the React client, Express API, MongoDB models, external-service integrations, and Azure deployment workflows.
+
 ## Features
- 
-### For guests
-- **Search and discover:** search by destination, dates, and guest count from the home page.
-- **Filter and sort:** filter by room type (Single Bed, Double Bed, Luxury Room, Family Suite) and price range, and sort by price or newest first.
-- **Room details:** image gallery, amenities, and host information.
-- **Availability check:** check whether a room is free for your dates before booking.
-- **Booking and confirmation:** book a room and receive a confirmation email with the booking details.
-- **My Bookings:** view all bookings with status (pending, confirmed, cancelled) and payment state.
-- **Flexible sign-in:** email and password, Google, or GitHub, plus a full forgot and reset password flow.
-### For hotel owners
-- **Register a hotel:** one-step registration that upgrades the account to the owner role.
-- **Dashboard:** total bookings, total revenue, and a table of recent bookings.
-- **Add rooms:** upload up to 4 photos per room, set price per night, and pick amenities.
-- **Manage inventory:** list all rooms and toggle availability with one click.
-## Tech Stack
- 
-| Layer | Technologies |
-|---|---|
-| **Frontend** | React 19, Vite 8, Tailwind CSS 4, React Router 7, Axios, react-hot-toast, `@react-oauth/google` |
-| **Backend** | Node.js, Express 5, Mongoose 9, JSON Web Tokens, bcryptjs, Multer, Nodemailer |
-| **Database** | MongoDB |
-| **Services** | Cloudinary (image storage and CDN), Brevo SMTP (email), Google Identity, GitHub OAuth |
-| **DevOps** | GitHub Actions, Azure Static Web Apps (frontend), Azure App Service (backend) |
- 
+
+- Browse room listings and hotel details; search, filter, and sort listings.
+- Check date availability and create a booking through Stripe Checkout.
+- View booking and payment status in the guest booking area.
+- Register a hotel, add rooms with images and amenities, and toggle room availability.
+- Sign in with email/password, Google, or GitHub; request password resets by email.
+- Send booking confirmation emails after a Stripe payment is confirmed.
+
 ## Architecture
- 
+
 ```mermaid
 flowchart LR
-    U[User's Browser] --> A[React + Vite SPA<br/>Azure Static Web Apps]
-    A -- "REST API + httpOnly cookie" --> B[Express 5 API<br/>Azure App Service]
-    B --> C[(MongoDB)]
-    B --> D[Cloudinary]
-    B --> E[Brevo SMTP]
-    A -- "Google ID token" --> B
-    B -- "OAuth code exchange" --> F[GitHub OAuth]
-```
- 
-### Image upload and delivery
- 
-Room images never touch the database. The API receives the upload, stores it temporarily, pushes it to Cloudinary, and saves only the returned URL in MongoDB. The browser then loads images straight from the Cloudinary CDN.
- 
-![Image upload and delivery architecture](architecture%20of%20project/image-upload-architecture.png)
- 
-## Engineering Highlights
- 
-**Authentication and security**
-- Sessions use a signed JWT stored in an **httpOnly cookie** (7-day expiry), with `Secure` and `SameSite` set for production.
-- **Google sign-in** verifies the ID token server-side against Google's public keys.
-- **GitHub OAuth** uses the authorization-code flow with a random `state` value checked on callback to block CSRF, and the client secret never leaves the server.
-- **Account linking:** one email always maps to one account. Signing in with a new provider links it to the existing user instead of creating a duplicate.
-- **Password reset:** a random token is emailed to the user and only its **SHA-256 hash** is stored. Tokens expire after 15 minutes, and the forgot-password response is generic so it does not reveal which emails are registered.
-- Passwords are hashed with bcrypt, and the auth middleware strips password and reset fields from the loaded user.
-- CORS is restricted to an allowlist of origins with credentials enabled.
-**Booking logic**
-- Date validation on the server: no past dates, check-out after check-in, at least one guest.
-- **Overlap detection:** a booking conflicts when `existing.checkIn < requested.checkOut` and `existing.checkOut > requested.checkIn`, ignoring cancelled bookings. A compound index on `room`, `checkInDate`, `checkOutDate`, and `status` keeps this lookup fast.
-- Total price is calculated on the server from the number of nights, so the client cannot set its own price.
-**Frontend performance and structure**
-- Every route is **code-split** with `React.lazy` and `Suspense`.
-- **Responsive, optimized images:** Cloudinary URLs are rewritten with `f_auto`, `q_auto`, and `dpr_auto`, with `srcset` and `sizes` so each device downloads an appropriately sized file.
-- State is organized with **Context providers** (`AuthContext`, `AppContext`) that de-duplicate in-flight room requests and cache results.
-- A `ProtectedRoute` guard redirects unauthenticated users to sign-in and returns them to the page they wanted.
-- `useSyncExternalStore` powers a small media-query hook for responsive behavior.
-**DevOps**
-- Two independent GitHub Actions pipelines deploy the frontend and backend on every push to `main`.
-- The backend pipeline authenticates to Azure with OIDC (`azure/login`) and only runs when files under `server/` change.
-- Secrets and environment values are kept out of the repository through `.gitignore` and GitHub Actions secrets and variables.
-## Project Structure
- 
-```
-ganeshaya-stays/
-├── .github/workflows/          # CI/CD for Azure Static Web Apps and Azure App Service
-├── architecture of project/    # Image upload architecture diagram
-├── client/                     # React + Vite single-page app
-│   └── src/
-│       ├── components/         # Navbar, Hero, HotelCard, HotelReg, Footer, ProtectedRoute, ...
-│       ├── context/            # AuthContext, AppContext
-│       ├── hooks/              # useDesktopMedia
-│       ├── lib/                # Axios instance, Cloudinary image helpers
-│       └── pages/              # Home, AllRooms, RoomDetails, MyBookings, SignIn, SignUp, ...
-│           └── HotelOwner/     # Dashboard, AddRoom, ListRoom, Layout
-├── server/                     # Express API
-│   ├── config/                 # MongoDB, Cloudinary, Nodemailer setup
-│   ├── controllers/            # auth, booking, hotel, room, user
-│   ├── middleware/             # JWT auth guard, Multer upload
-│   ├── models/                 # User, Hotel, Room, Booking
-│   ├── providers/              # Google and GitHub OAuth handlers
-│   ├── routes/                 # Route definitions
-│   ├── services/               # Shared account-linking logic
-│   └── utils/                  # JWT, cookie, and email helpers
-└── package.json                # Root scripts (run client and server together)
-```
- 
-## API Reference
- 
-All routes are prefixed with `/api`. Routes marked 🔒 require authentication.
- 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/auth/signup` | Create an account with email and password |
-| POST | `/auth/signin` | Sign in and set the session cookie |
-| POST | `/auth/logout` | Clear the session cookie |
-| GET 🔒 | `/auth/me` | Get the current user |
-| POST | `/auth/forgot-password` | Email a password reset link |
-| POST | `/auth/reset-password/:token` | Set a new password |
-| POST | `/auth/google` | Sign in with a Google ID token |
-| GET | `/auth/github` | Start the GitHub OAuth flow |
-| GET | `/auth/github/callback` | Complete the GitHub OAuth flow |
-| GET 🔒 | `/user` | Get the user's role and recent searches |
-| POST 🔒 | `/user/store-recent-search` | Save a recently searched city |
-| POST 🔒 | `/hotels` | Register a hotel (upgrades the user to owner) |
-| GET | `/rooms` | List all available rooms |
-| POST 🔒 | `/rooms` | Create a room (multipart, up to 4 images) |
-| GET 🔒 | `/rooms/owner` | List the owner's rooms |
-| POST 🔒 | `/rooms/toggle-availability` | Enable or disable a room |
-| POST | `/bookings/check-availability` | Check a room's availability for given dates |
-| POST 🔒 | `/bookings/book` | Create a booking and send a confirmation email |
-| GET 🔒 | `/bookings/user` | List the user's bookings |
-| GET 🔒 | `/bookings/hotel` | Owner dashboard data (bookings and revenue) |
- 
-## Data Model
- 
-| Model | Key fields |
-|---|---|
-| **User** | `fullname`, `email` (unique), `password` (hashed), `providers[]` (local, google, github), `role` (user or hotelOwner), `profilePicture`, reset token fields |
-| **Hotel** | `name`, `address`, `contact`, `city`, `owner` → User |
-| **Room** | `hotel` → Hotel, `roomType`, `pricePerNight`, `amenities[]`, `images[]`, `isAvailable` |
-| **Booking** | `user`, `room`, `hotel`, `checkInDate`, `checkOutDate`, `guests`, `totalPrice`, `status`, `paymentMethod`, `isPaid` |
- 
-## Getting Started
- 
-### Prerequisites
-- Node.js 20 or later
-- A MongoDB database (local or Atlas)
-- A Cloudinary account
-- An SMTP provider (the project is configured for Brevo)
-- Optional: Google and GitHub OAuth apps for social sign-in
-### Installation
- 
-```bash
-git clone https://github.com/Beast18akash/ganeshaya-stays.git
-cd ganeshaya-stays
- 
-npm install                  # root tooling (runs client and server together)
-npm install --prefix client
-npm install --prefix server
-```
- 
-### Environment variables
- 
-Create `server/.env`:
- 
-```env
-PORT=5000
-NODE_ENV=development
-CLIENT_URL=http://localhost:5173
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=a_long_random_string
-STRIPE_SECRET_KEY=sk_test_replace_me
-STRIPE_WEBHOOK_SECRET=whsec_replace_me
- 
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
- 
-SMTP_USER=your_smtp_login
-SMTP_PASS=your_smtp_password
-SENDER_EMAIL=bookings@yourdomain.com   # optional, falls back to SMTP_USER
- 
-GOOGLE_CLIENT_ID=your_google_client_id
-GITHUB_CLIENT_ID=your_github_client_id
-GITHUB_CLIENT_SECRET=your_github_client_secret
-GITHUB_CALLBACK_URL=http://localhost:5000/api/auth/github/callback
+    Browser["React 19 + Vite client"] -->|"REST API"| API["Express 5 API"]
+    API --> MongoDB[("MongoDB")]
+    API --> Stripe["Stripe Checkout"]
+    API --> Cloudinary["Cloudinary"]
+    API --> SMTP["Brevo SMTP"]
+    Actions["GitHub Actions"] --> Azure["Azure Static Web Apps and App Service"]
 ```
 
-For production, set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `CLIENT_URL`
-in Azure App Service configuration. Configure Stripe to send Checkout Session
-events to `/api/payments/webhook`.
- 
-Create `client/.env`:
- 
-```env
-VITE_BACKEND_URL=http://localhost:5000
-VITE_GOOGLE_CLIENT_ID=your_google_client_id
+The client is deployed to Azure Static Web Apps and the API to Azure App Service. The API persists application data in MongoDB, stores room images in Cloudinary, sends email through Brevo SMTP, and integrates with Stripe for online payments.
+
+Room uploads are processed by Multer and uploaded to Cloudinary; MongoDB stores image URLs rather than image binaries.
+
+![Image upload and delivery architecture](docs/image-upload-architecture.png)
+
+## Engineering Highlights
+
+### Payments
+
+- Stripe Checkout sessions use card payments and USD. The API calculates the amount from the room's stored nightly price and the requested stay dates; it does not use a client-supplied total.
+- Stripe webhooks are verified with `STRIPE_WEBHOOK_SECRET` against the raw request body. The API checks the paid status, expected amount, and currency before confirming a booking.
+- Webhook handling tracks `stripeEventId` in `StripeWebhookEvent`, which has a unique index. Previously processed or ignored events are skipped, and an atomic pending-booking update prevents duplicate confirmation and email sends.
+- An authenticated retry endpoint can reactivate an eligible unpaid Stripe booking by creating a new Checkout Session for the existing booking.
+
+### Concurrency and double-booking prevention
+
+- `RoomNightReservation` stores a claim for each room/date pair and enforces a unique `{ room, date }` index. Availability checks are supplemented by this database constraint to prevent concurrent requests from claiming the same night.
+- Unpaid Stripe checkouts have expiring room-night leases. Availability reconciliation checks Stripe session state and releases claims when an unpaid session expires.
+- If reservation creation conflicts or fails partway through a stay, the availability utility attempts compensating cleanup of created claims and restoration of modified reservation data. This is not a multi-document MongoDB transaction.
+
+### Security
+
+- Owner operations scope room and booking queries to the authenticated owner; resources that are not owned by the caller return 404.
+- The authentication middleware excludes password and password-reset fields from the authenticated user document. Hotel booking responses populate only the guest's name and email.
+- Helmet is applied globally. Auth endpoints have a 10-request/15-minute limiter that counts failed requests; the API also has a general limiter.
+- Zod validates signup fields and room creation inputs. Room uploads accept JPEG, PNG, and WebP MIME types, with a 5 MB per-file limit and at most four files.
+- Dynamic names in booking email HTML are escaped.
+- The final Express error handler logs forwarded errors and returns a generic response instead of exception details. Some controller-local error handlers still choose their own response; see [Known limitations and roadmap](#known-limitations-and-roadmap).
+
+### Testing and CI/CD
+
+- The server test suite currently reports **26 tests: 25 passing and 1 skipped**. It covers checkout pricing and dates, reservation concurrency, webhook verification and reconciliation, retry ownership, room ownership, booking response privacy and revenue, invalid room IDs, upload filtering, and HTML escaping.
+- The backend GitHub Actions workflow runs `npm test` before preparing and uploading the deployment artifact. The frontend and backend have separate Azure deployment workflows.
+
+## Payment flow
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant API
+    participant Stripe
+    participant MongoDB
+    Browser->>API: POST create-checkout-session
+    API->>MongoDB: Read room and check availability
+    API->>MongoDB: Save pending booking and reserve nights
+    API->>Stripe: Create USD Checkout Session
+    Stripe-->>API: Return Checkout URL and expiry
+    API-->>Browser: Return Checkout URL
+    Browser->>Stripe: Redirect to Checkout
+    Stripe->>API: Send signed payment webhook
+    API->>API: Verify signature, paid status, amount, and currency
+    API->>MongoDB: Mark booking confirmed and paid
+    Note over API: Attempt confirmation email through configured SMTP
+    API->>MongoDB: Record event under unique stripeEventId
 ```
- 
-### Run locally
- 
-```bash
-npm run dev
-```
- 
-The app runs at `http://localhost:5173` and the API at `http://localhost:5000`.
- 
-### Scripts
- 
-| Command | What it does |
+
+The browser's return URL is not the payment authority: the signed webhook updates the booking after Stripe confirms payment. A confirmation email is attempted after the booking update; an email failure does not undo a confirmed payment.
+
+## Design decisions
+
+| Problem | Decision | Why |
+|---|---|---|
+| Overlapping requests can pass an availability pre-check at the same time. | Persist one reservation per room and date with a unique compound index. | The database constraint closes the race that an availability query alone cannot prevent. |
+| A browser can return from Checkout without proving payment. | Confirm Stripe bookings from a signed webhook and verify amount and currency. | Payment state is based on Stripe's verified event, not the redirect. |
+| An unpaid Checkout Session can hold inventory after it is no longer usable. | Attach expiring leases to room-night reservations and reconcile them with Stripe session state. | Expired unpaid claims can be released without treating the browser return as proof. |
+| Returning 403 for another owner's resource can reveal that it exists. | Scope owner queries by the authenticated owner and return 404 when no owned resource matches. | The caller receives the same not-found result for missing and unowned resources. |
+
+## Technology stack
+
+| Area | Technologies |
 |---|---|
-| `npm run dev` | Start the client and the server together |
-| `npm run client` | Start only the Vite dev server |
-| `npm run server` | Start only the API with nodemon |
-| `npm run build` | Install dependencies and build the client |
-| `npm start` | Start the API, which also serves the built client from `client/dist` |
- 
+| Client | React 19, Vite 8, React Router 7, Tailwind CSS 4, Axios |
+| API | Node.js (24.x in CI), Express 5, Mongoose 9 |
+| Validation and security | Zod, Helmet, express-rate-limit, JWT, bcryptjs |
+| Payments and integrations | Stripe, Cloudinary, Nodemailer with Brevo SMTP, Google Identity, GitHub OAuth |
+| Testing and quality | Node.js `node:test` runner, ESLint |
+| Hosting and automation | Azure Static Web Apps, Azure App Service, GitHub Actions |
+
+## API Reference
+
+All paths are prefixed with `/api`, except `GET /`, which is the API root health response. `🔒` means a valid session cookie or bearer token is required.
+
+| Method | Endpoint | Authentication | Description |
+|---|---|---|---|
+| POST | `/auth/signup` | No | Create an account |
+| POST | `/auth/signin` | No | Sign in |
+| POST | `/auth/logout` | No | Clear the session cookie |
+| GET | `/auth/me` | 🔒 | Get the current user |
+| POST | `/auth/forgot-password` | No | Request a password reset email |
+| POST | `/auth/reset-password/:token` | No | Set a password using a reset token |
+| POST | `/auth/google` | No | Sign in with a Google ID token |
+| GET | `/auth/github` | No | Start GitHub OAuth |
+| GET | `/auth/github/callback` | OAuth state | Complete GitHub OAuth |
+| GET | `/user` | 🔒 | Get the user's role and recent searches |
+| POST | `/user/store-recent-search` | 🔒 | Save a recently searched city |
+| POST | `/hotels` | 🔒 | Register a hotel |
+| GET | `/rooms` | No | List available rooms |
+| POST | `/rooms` | 🔒 | Create a room with image uploads |
+| GET | `/rooms/owner` | 🔒 | List the owner's rooms |
+| POST | `/rooms/toggle-availability` | 🔒 | Toggle an owned room's availability |
+| POST | `/bookings/check-availability` | No | Check room availability for dates |
+| POST | `/bookings/book` | 🔒 | Create a pay-at-hotel booking |
+| GET | `/bookings/user` | 🔒 | List the current user's bookings |
+| GET | `/bookings/hotel` | 🔒 | Get owner dashboard bookings and revenue |
+| POST | `/payments/create-checkout-session` | 🔒 | Create a booking and Stripe Checkout Session |
+| GET | `/payments/booking-status/:bookingId` | 🔒 | Get payment status for an owned booking |
+| GET | `/payments/session-status/:sessionId` | 🔒 | Get payment status for an owned session |
+| POST | `/payments/reactivate-session` | 🔒 | Retry payment for an eligible unpaid booking |
+| POST | `/payments/webhook` | Stripe signature | Receive Stripe events; uses the raw request body |
+| GET | `/api/health` | No | Return API health and timestamp |
+| GET | `/` | No | Return API root status |
+
+## Data model
+
+The schemas use MongoDB ObjectId references; these are application relationships, not SQL foreign keys.
+
+| Model | Important fields and constraints |
+|---|---|
+| `User` | `fullname`, unique `email`, password hash, linked providers, role, profile picture, recent searches, and password-reset fields. |
+| `Hotel` | Property details and `owner` reference to `User`. |
+| `Room` | `hotel` reference, room type, nightly price, quantity, amenities, image URLs, and availability. No guest-capacity field is modeled. |
+| `Booking` | `user`, `room`, and `hotel` references; stay dates, guests, total price, `paymentMethod`, `isPaid`, and booking `status`. Stripe fields include `paymentStatus`, `currency`, `stripeSessionId`, `stripePaymentIntentId`, `paidAt`, `stripeSessionLockToken`, and `stripeSessionLockExpiresAt`. |
+| `RoomNightReservation` | `room`, one UTC `date`, `booking`, `stripeSessionId`, `reservationToken`, and `leaseExpiresAt`; unique index on `{ room: 1, date: 1 }` and an index on `booking`. |
+| `StripeWebhookEvent` | `stripeEventId`, event type, processing status, and processed timestamp; unique index on `stripeEventId`. |
+
+## Local development
+
+### Requirements and installation
+
+Node.js 24.x is used in GitHub Actions. MongoDB is required to run the API. Stripe, Cloudinary, SMTP, Google, and GitHub credentials are needed only for the corresponding integrations.
+
+```sh
+git clone https://github.com/Beast18akash/ganeshaya-stays.git
+cd ganeshaya-stays
+npm ci
+npm ci --prefix client
+npm ci --prefix server
+```
+
+Copy `server/.env.example` to `server/.env` and set the values for your environment. The server environment-variable names below match that template:
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | API port; defaults to `5000`. |
+| `NODE_ENV` | Cookie security behavior. |
+| `CLIENT_URL` | Frontend origin used for CORS and redirects. |
+| `MONGODB_URI` | MongoDB connection string. |
+| `JWT_SECRET` | Secret used to sign and verify JWTs. |
+| `STRIPE_SECRET_KEY` | Server-side Stripe API key; the template uses an `sk_test_` placeholder. |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret used to verify Stripe webhooks. |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name. |
+| `CLOUDINARY_API_KEY` | Cloudinary API key. |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret. |
+| `SMTP_USER` | SMTP login. |
+| `SMTP_PASS` | SMTP password. |
+| `SENDER_EMAIL` | Email sender address. |
+| `GOOGLE_CLIENT_ID` | Google ID-token audience. |
+| `GITHUB_CLIENT_ID` | GitHub OAuth client ID. |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret. |
+| `GITHUB_CALLBACK_URL` | GitHub OAuth callback URL. |
+
+The frontend deployment workflow supplies its build-time API URL and Google client ID separately from the server template.
+
+## Scripts
+
+| Command | Run from | Description |
+|---|---|---|
+| `npm run dev` | Repository root | Start client and API together |
+| `npm run client` | Repository root | Start the Vite client |
+| `npm run server` | Repository root | Start the API with Nodemon |
+| `npm run build` | Repository root | Install client/server dependencies and build the client |
+| `npm start` | Repository root | Start the API; it serves `client/dist` when built |
+| `npm run build` | `client/` | Build the frontend |
+| `npm run lint` | `client/` | Run ESLint |
+| `npm test` | `server/` | Run Node's test runner |
+| `npm run migrate:stripe-inventory` | `server/` | Create the Stripe session and room-night indexes |
+
+## Testing
+
+Run the backend tests from the server directory:
+
+```sh
+cd server
+npm test
+```
+
+- [`payment.flow.test.js`](server/tests/payment.flow.test.js) covers Checkout pricing and validation, concurrent reservations, webhook signatures and payment reconciliation, duplicate events, email failure, and retry ownership.
+- [`security.regression.test.js`](server/tests/security.regression.test.js) covers room ownership, safe booking-user projection and revenue, invalid room IDs, upload MIME rejection, and HTML escaping.
+
+One occupancy-capacity test is intentionally skipped: the room schema has no guest-capacity field or policy, and `totalQuantity` represents inventory rather than the number of guests allowed.
+
+## Known limitations and roadmap
+
+- Room guest capacity (`maxGuests`) is not modeled or enforced.
+- Guest cancellation and payment refunds are not implemented.
+- Owners can review booking data but cannot manage bookings from an owner-side workflow.
+- There is no persisted review model or review API; current rating and testimonial content is static presentation copy.
+- `GET /api/rooms` returns the available room list without pagination.
+- Some controller-local 500 handlers (including user reads and payment-status reads) still return `error.message`; the final Express error handler only sanitizes errors forwarded to it.
+
 ## Deployment
- 
-Both halves deploy automatically from `main` through GitHub Actions:
- 
-- **Frontend:** `azure-static-web-apps-*.yml` builds the Vite app and deploys it to Azure Static Web Apps, with preview environments for pull requests.
-- **Backend:** `main_ganeshaya-api-akash-2026.yml` installs production dependencies and deploys the API to Azure App Service using OIDC login. It runs only when `server/` changes, or manually through `workflow_dispatch`.
-The repository also includes a SPA rewrite config for Vercel (`client/vercel.json`), and the API can serve the built client itself for single-host deployments.
- 
-## Roadmap
- 
-- [ ] Online payments (the booking model already tracks `isPaid` and `paymentMethod`)
-- [ ] Guest-initiated booking cancellation and owner-side booking management
-- [ ] Reviews and ratings backed by real booking data
-- [ ] Automated tests for the booking and auth flows
-- [ ] Build out the Experience page
+
+- The frontend workflow builds and deploys `client/` to Azure Static Web Apps on pushes to `main` and handles pull-request previews.
+- The backend workflow deploys to Azure App Service on relevant `main` changes or a manual dispatch. It runs the server tests before preparing the deployment artifact and uses Azure OIDC login.
+- Configure runtime secrets and origins in the Azure App Service settings rather than committing them.
+- [API health endpoint](https://ganeshaya-api-akash-2026-c2bfgwdfcdfxf5f4.indiasouthcentral-01.azurewebsites.net/api/health)
+
+## Try it
+
+- [Open the live demo](https://ganeshayastays.is-a-dev.site).
+- For a test-mode backend configured with a Stripe `sk_test_...` key and a matching webhook secret, use card `4242 4242 4242 4242`, any future expiry date, and any CVC. The repository's `.env.example` contains a test-key placeholder; the deployed demo's Stripe key mode is not verifiable from the repository.
+- Demo account: `<add credentials here>`
+
+## Screenshots
+
+<!-- TODO: add screenshots to docs/screenshots and link them here -->
+
+## Project structure
+
+```text
+ganeshaya-stays/
+├── .github/
+│   ├── modernize/           # Rearchitecture analysis and unit artifacts
+│   └── workflows/           # Azure deployment workflows
+├── client/                  # React + Vite application
+├── docs/                    # Image-upload architecture diagram
+├── server/
+│   ├── config/              # MongoDB, Stripe, Cloudinary, and SMTP setup
+│   ├── controllers/         # API request handlers
+│   ├── middleware/          # Authentication and uploads
+│   ├── models/              # Mongoose schemas
+│   ├── routes/              # Express route definitions
+│   ├── tests/               # Node test-runner suites
+│   └── utils/               # Availability, cookies, JWT, and email helpers
+└── package.json             # Root scripts
+```
+
 ## Author
- 
+
 **Akash Holsambre**
- 
-[GitHub](https://github.com/Beast18akash) · [Email](mailto:holsambreakash18@gmail.com)
- 
+
+[GitHub](https://github.com/Beast18akash) · [LinkedIn](https://www.linkedin.com/in/akash-holsambre-202279319/) · [Email](mailto:holsambreakash18@gmail.com)
+
 If you're a recruiter or hiring manager and have questions about any design decision in this project, I'm happy to walk you through it.
- 
