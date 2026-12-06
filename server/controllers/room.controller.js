@@ -50,7 +50,7 @@ export const createRoom = async (req, res) => {
             success: false,
             message: isCloudinaryUploadError
             ? "Cloudinary rejected the image upload because this API key is missing the create permission. Generate an API key with upload/create permissions, update the server .env, and restart the server."
-                : error.message,
+                : "Something went wrong",
         });
     } finally {
         await Promise.all((req.files || []).map((file) =>
@@ -78,7 +78,8 @@ export const getRooms = async (req, res) => {
         res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
         res.status(200).json({ success: true, rooms });
     } catch (error) {
-        res.status(500).json({ success: false, message: error.message });
+        console.error("Failed to fetch rooms:", error);
+        res.status(500).json({ success: false, message: "Something went wrong" });
     }
 }
 
@@ -93,7 +94,8 @@ export const getOwnerRooms = async (req, res) => {
         const rooms = await Room.find({ hotel : hotelData._id.toString() }).populate("hotel");
         res.status(200).json({ success: true, rooms });
     } catch (error) {
-        res.status(500).json({ success: false, message: error.message });
+        console.error("Failed to fetch owner rooms:", error);
+        res.status(500).json({ success: false, message: "Something went wrong" });
     }
 }
 
@@ -118,6 +120,7 @@ export const toggleRoomAvailability = async (req, res) => {
         await roomData.save();
         res.status(200).json({ success: true, message: "Room availability updated ", roomData });
     } catch (error) {
-        res.status(500).json({ success: false, message: error.message });
+        console.error("Failed to toggle room availability:", error);
+        res.status(500).json({ success: false, message: "Something went wrong" });
     }
 }

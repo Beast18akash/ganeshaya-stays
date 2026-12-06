@@ -17,7 +17,8 @@ export const registerHotel = async (req, res) => {
         res.json({success : true , message : "Hotel registered Successfully"})
     }
     catch (error){
-        res.json({success:false , message:error.message})
+        console.error("Hotel registration failed:", error);
+        res.status(500).json({success:false , message:"Something went wrong"})
     }
 
 

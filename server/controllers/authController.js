@@ -74,9 +74,10 @@ export const signup = async (req, res) => {
             },
         });
     } catch (error) {
+        console.error("Signup failed:", error);
         res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Something went wrong",
         });
     }
 };
@@ -138,9 +139,10 @@ export const signin = async (req, res) => {
             },
         });
     } catch (error) {
+        console.error("Signin failed:", error);
         res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Something went wrong",
         });
     }
 };
@@ -158,9 +160,10 @@ export const getMe = async (req, res) => {
             user: req.user,
         });
     } catch (error) {
+        console.error("Failed to fetch authenticated user:", error);
         res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Something went wrong",
         });
     }
 };
@@ -184,9 +187,10 @@ export const logout = async (req, res) => {
             message: "Logged out successfully.",
         });
     } catch (error) {
+        console.error("Logout failed:", error);
         res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Something went wrong",
         });
     }
 };
@@ -291,9 +295,10 @@ export const forgotPassword = async (req, res) => {
             });
         }
     } catch (error) {
+        console.error("Password reset request failed:", error);
         res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Something went wrong",
         });
     }
 };
@@ -355,9 +360,10 @@ export const resetPassword = async (req, res) => {
             message: "Password has been reset successfully. You can now sign in.",
         });
     } catch (error) {
+        console.error("Password reset failed:", error);
         res.status(500).json({
             success: false,
-            message: error.message,
+            message: "Something went wrong",
         });
     }
 };

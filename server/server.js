@@ -108,6 +108,18 @@ app.get(/^(?!\/api).*/, (req, res) => {
   res.sendFile(path.join(clientDistDirectory, "index.html"));
 });
 
+app.use((error, _req, res, _next) => {
+  console.error("Unhandled request error:", error);
+  const status = error.statusCode || error.status;
+  const statusCode = Number.isInteger(status) && status >= 400 && status <= 599
+    ? status
+    : 500;
+  res.status(statusCode).json({
+    success: false,
+    message: "Something went wrong",
+  });
+});
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

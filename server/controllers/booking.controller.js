@@ -65,7 +65,8 @@ export const checkAvailabilityAPI = async(req,res) => {
             message: isAvailable ? "Room is available." : "Room is already booked for those dates.",
         });
     } catch (error) {
-        return res.status(500).json({success: false, message: error.message})
+        console.error("Availability check failed:", error);
+        return res.status(500).json({success: false, message: "Something went wrong"})
     }
 }
 
@@ -165,7 +166,8 @@ export const createBooking = async (req,res) => {
 
         return res.status(201).json({success: true, message : "Booking Successfull"});
     } catch (error) {
-        return res.status(500).json({success: false, message: error.message})
+        console.error("Booking creation failed:", error);
+        return res.status(500).json({success: false, message: "Something went wrong"})
     }
 }
 
