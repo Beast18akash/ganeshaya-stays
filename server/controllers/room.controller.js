@@ -3,6 +3,7 @@ import Room from "../models/room.js";
 import Hotel from "../models/hotel.js";
 import { v2 as cloudinary } from "cloudinary";
 import mongoose from "mongoose";
+import { promises as fs } from "node:fs";
 
 export const createRoom = async (req, res) => {
     try {
@@ -20,6 +21,13 @@ export const createRoom = async (req, res) => {
             return res.status(400).json({ success: false, message: "Room type, price, and amenities are required" });
         }
 
+        let parsedAmenities;
+        try {
+            parsedAmenities = JSON.parse(amenities);
+        } catch {
+            return res.status(400).json({ success: false, message: "Amenities must be valid JSON." });
+        }
+
         // Upload images to Cloudinary
         const uploadImages = req.files.map(async (file) => {
             const response = await cloudinary.uploader.upload(file.path, {
@@ -33,7 +41,7 @@ export const createRoom = async (req, res) => {
         //  wait for all images to be uploaded
         const images = await Promise.all(uploadImages);
 
-        const room = await Room.create({ hotel: hotel._id, roomType, pricePerNight: +pricePerNight, amenities: JSON.parse(amenities), images });
+        const room = await Room.create({ hotel: hotel._id, roomType, pricePerNight: +pricePerNight, amenities: parsedAmenities, images });
         res.status(201).json({ success: true, message: "Room created successfully", });
     } catch (error) {
         console.error("Room creation failed:", error);
@@ -44,6 +52,14 @@ export const createRoom = async (req, res) => {
             ? "Cloudinary rejected the image upload because this API key is missing the create permission. Generate an API key with upload/create permissions, update the server .env, and restart the server."
                 : error.message,
         });
+    } finally {
+        await Promise.all((req.files || []).map((file) =>
+            fs.unlink(file.path).catch((error) => {
+                if (error.code !== "ENOENT") {
+                    console.error("Failed to remove temporary room image:", error);
+                }
+            })
+        ));
     }
 }
 

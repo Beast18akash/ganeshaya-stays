@@ -1,5 +1,5 @@
 import express from 'express';
-import upload from '../middleware/upload.middleware.js';
+import { uploadRoomImages } from '../middleware/upload.middleware.js';
 import { protect } from '../middleware/auth.middleware.js';
 import { createRoom } from '../controllers/room.controller.js';
 import { getRooms, getOwnerRooms, toggleRoomAvailability } from '../controllers/room.controller.js';
@@ -7,7 +7,7 @@ import { getRooms, getOwnerRooms, toggleRoomAvailability } from '../controllers/
 
 const roomRouter = express.Router();
 
-roomRouter.post('/' , protect, upload.array('images',4), createRoom);
+roomRouter.post('/' , protect, uploadRoomImages, createRoom);
 roomRouter.get('/' ,getRooms);
 roomRouter.get('/owner' , protect, getOwnerRooms);
 roomRouter.post('/toggle-availability' , protect, toggleRoomAvailability);
