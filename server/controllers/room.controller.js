@@ -4,6 +4,13 @@ import Hotel from "../models/hotel.js";
 import { v2 as cloudinary } from "cloudinary";
 import mongoose from "mongoose";
 import { promises as fs } from "node:fs";
+import { z } from "zod";
+
+const roomSchema = z.object({
+    roomType: z.enum(["Single Bed", "Double Bed", "Luxury Room", "Family Suite"]),
+    pricePerNight: z.coerce.number().finite().positive(),
+    amenities: z.array(z.unknown()).min(1),
+});
 
 export const createRoom = async (req, res) => {
     try {
@@ -17,15 +24,22 @@ export const createRoom = async (req, res) => {
             return res.status(400).json({ success: false, message: "At least one room image is required" });
         }
 
-        if (!roomType || !pricePerNight || !amenities) {
-            return res.status(400).json({ success: false, message: "Room type, price, and amenities are required" });
-        }
-
         let parsedAmenities;
         try {
             parsedAmenities = JSON.parse(amenities);
         } catch {
             return res.status(400).json({ success: false, message: "Amenities must be valid JSON." });
+        }
+
+        const validation = roomSchema.safeParse({ roomType, pricePerNight, amenities: parsedAmenities });
+        if (!validation.success) {
+            const field = validation.error.issues[0].path[0];
+            const message = field === "roomType"
+                ? "Room type must be Single Bed, Double Bed, Luxury Room, or Family Suite."
+                : field === "pricePerNight"
+                    ? "Price per night must be a positive finite number."
+                    : "Amenities must be a non-empty array.";
+            return res.status(400).json({ success: false, message });
         }
 
         // Upload images to Cloudinary
@@ -41,7 +55,11 @@ export const createRoom = async (req, res) => {
         //  wait for all images to be uploaded
         const images = await Promise.all(uploadImages);
 
-        const room = await Room.create({ hotel: hotel._id, roomType, pricePerNight: +pricePerNight, amenities: parsedAmenities, images });
+        const room = await Room.create({
+            hotel: hotel._id,
+            ...validation.data,
+            images,
+        });
         res.status(201).json({ success: true, message: "Room created successfully", });
     } catch (error) {
         console.error("Room creation failed:", error);

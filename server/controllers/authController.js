@@ -7,6 +7,13 @@ import { setAuthCookie } from "../utils/cookie.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import { handleGoogleLogin } from "../providers/googleProvider.js";
 import { getGitHubAuthUrl, handleGitHubCallback } from "../providers/githubProvider.js";
+import { z } from "zod";
+
+const signupSchema = z.object({
+    fullname: z.string().trim().min(1, "Full name is required."),
+    email: z.string().trim().email("Please provide a valid email address."),
+    password: z.string().min(8, "Password must be at least 8 characters."),
+});
 
 // ---------------------------------------------------------------------------
 // Local Authentication
@@ -21,22 +28,15 @@ import { getGitHubAuthUrl, handleGitHubCallback } from "../providers/githubProvi
  */
 export const signup = async (req, res) => {
     try {
-        const { fullname, email, password } = req.body;
-
-        if (!fullname || !email || !password) {
+        const validation = signupSchema.safeParse(req.body);
+        if (!validation.success) {
             return res.status(400).json({
                 success: false,
-                message: "Full name, email, and password are required.",
+                message: validation.error.issues[0].message,
             });
         }
 
-        if (password.trim().length < 6) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must be at least 6 characters.",
-            });
-        }
-
+        const { fullname, email, password } = validation.data;
         const normalizedEmail = email.toLowerCase().trim();
         const existingUser = await User.findOne({ email: normalizedEmail });
 
