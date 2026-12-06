@@ -2,6 +2,8 @@ import express from "express";
 import "dotenv/config";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import connectDB from "./config/db.js";
@@ -16,6 +18,7 @@ import paymentRouter from "./routes/payment.Routes.js";
 const app = express();
 const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
 const clientDistDirectory = path.resolve(serverDirectory, "../client/dist");
+app.set("trust proxy", 1);
 
  await connectDB();
 connectCloudinary();
@@ -25,6 +28,29 @@ const allowedOrigins = [
   "http://localhost:5173",
 ].filter(Boolean);
 
+const rateLimitHandler = (_req, res) => {
+  res.status(429).json({
+    success: false,
+    message: "Too many requests. Please try again later.",
+  });
+};
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: (req) => req.path === "/payments/webhook",
+  handler: rateLimitHandler,
+});
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: rateLimitHandler,
+});
+
+app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -36,6 +62,12 @@ app.use(
     credentials: true,
   })
 );
+app.use("/api", apiLimiter);
+app.post("/api/auth/signin", authLimiter);
+app.post("/api/auth/signup", authLimiter);
+app.post("/api/auth/forgot-password", authLimiter);
+app.post("/api/auth/reset-password/:token", authLimiter);
+app.post("/api/auth/google", authLimiter);
 
 // ── Stripe webhook — MUST be registered before express.json() ────────────────
 // Stripe signature verification requires the raw (unparsed) request body.
