@@ -256,7 +256,14 @@ One occupancy-capacity test is intentionally skipped: the room schema has no gue
 
 ## Screenshots
 
-<!-- TODO: add screenshots to docs/screenshots and link them here -->
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Ganeshaya Stays homepage with destination search" width="48%" />
+  <img src="docs/screenshots/rooms.png" alt="Hotel room listings with filters and nightly rates" width="48%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/room-booking.png" alt="Room details and booking availability form" width="80%" />
+</p>
 
 ## Project structure
 
