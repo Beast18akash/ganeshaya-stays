@@ -9,6 +9,7 @@ import {
     updateRoomNightLease,
 } from "../utils/bookingAvailability.js";
 import { randomUUID } from "node:crypto";
+import escapeHtml from "../utils/escapeHtml.js";
 
 const validateBookingDates = (checkInDate, checkOutDate, guests) => {
     const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -144,6 +145,9 @@ export const createBooking = async (req,res) => {
         // (payment.controller.js → sendBookingConfirmationEmail) after the
         // payment is verified — never before.
         if (booking.paymentMethod === "pay At Hotel") {
+            const escapedFullname = escapeHtml(req.user.fullname);
+            const escapedHotelName = escapeHtml(roomData.hotel.name);
+            const escapedRoomType = escapeHtml(roomData.roomType);
             const mailOptions = {
                 from: `Ganeshaya Stays <${process.env.SENDER_EMAIL || process.env.SMTP_USER}>`,
                 to: req.user.email,
@@ -151,9 +155,9 @@ export const createBooking = async (req,res) => {
                 text: `Hello ${req.user.fullname}, your booking at ${roomData.hotel.name} is confirmed.\n\nRoom: ${roomData.roomType}\nCheck-in: ${checkInDate}\nCheck-out: ${checkOutDate}\nGuests: ${guests}\nTotal price: ${totalPrice}`,
                 html: `
                     <h2>Booking confirmed</h2>
-                    <p>Hello ${req.user.fullname},</p>
-                    <p>Your booking at <strong>${roomData.hotel.name}</strong> has been confirmed.</p>
-                    <p><strong>Room:</strong> ${roomData.roomType}<br>
+                    <p>Hello ${escapedFullname},</p>
+                    <p>Your booking at <strong>${escapedHotelName}</strong> has been confirmed.</p>
+                    <p><strong>Room:</strong> ${escapedRoomType}<br>
                     <strong>Check-in:</strong> ${checkInDate}<br>
                     <strong>Check-out:</strong> ${checkOutDate}<br>
                     <strong>Guests:</strong> ${guests}<br>
@@ -161,7 +165,11 @@ export const createBooking = async (req,res) => {
                     <p>Booking ID: ${booking._id}</p>
                 `,
             };
-            await transporter.sendMail(mailOptions);
+            try {
+                await transporter.sendMail(mailOptions);
+            } catch (mailError) {
+                console.error("Booking confirmation email failed:", mailError);
+            }
         }
 
         return res.status(201).json({success: true, message : "Booking Successfull"});

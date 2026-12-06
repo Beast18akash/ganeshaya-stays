@@ -13,6 +13,7 @@ import {
 } from "../utils/bookingAvailability.js";
 import RoomNightReservation from "../models/roomNightReservation.js";
 import StripeWebhookEvent from "../models/stripeWebhookEvent.js";
+import escapeHtml from "../utils/escapeHtml.js";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -52,6 +53,9 @@ export const sendBookingConfirmationEmail = async ({ booking, user, room, hotel 
   try {
     const checkIn = new Date(booking.checkInDate).toISOString().split("T")[0];
     const checkOut = new Date(booking.checkOutDate).toISOString().split("T")[0];
+    const escapedFullname = escapeHtml(user.fullname);
+    const escapedHotelName = escapeHtml(hotel.name);
+    const escapedRoomType = escapeHtml(room.roomType);
 
     await transporter.sendMail({
       from: `Ganeshaya Stays <${process.env.SENDER_EMAIL || process.env.SMTP_USER}>`,
@@ -71,11 +75,11 @@ export const sendBookingConfirmationEmail = async ({ booking, user, room, hotel 
       ].join("\n"),
       html: `
         <h2 style="color:#0b3d67">Booking Confirmed ✓</h2>
-        <p>Hello <strong>${user.fullname}</strong>,</p>
-        <p>Your booking at <strong>${hotel.name}</strong> is confirmed and
+        <p>Hello <strong>${escapedFullname}</strong>,</p>
+        <p>Your booking at <strong>${escapedHotelName}</strong> is confirmed and
            payment has been received.</p>
         <table cellpadding="6" style="border-collapse:collapse;font-size:14px">
-          <tr><td><strong>Room</strong></td><td>${room.roomType}</td></tr>
+          <tr><td><strong>Room</strong></td><td>${escapedRoomType}</td></tr>
           <tr><td><strong>Check-in</strong></td><td>${checkIn}</td></tr>
           <tr><td><strong>Check-out</strong></td><td>${checkOut}</td></tr>
           <tr><td><strong>Guests</strong></td><td>${booking.guests}</td></tr>
