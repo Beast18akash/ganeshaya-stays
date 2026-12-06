@@ -1,6 +1,7 @@
 import Booking from "../models/booking.js"
 import Hotel from "../models/hotel.js";
 import Room from "../models/room.js"
+import mongoose from "mongoose";
 import transporter from '../config/nodemailer.js'
 import {
     checkBookingAvailability,
@@ -46,6 +47,10 @@ const toBookingDate = (date) => new Date(`${date}T00:00:00.000Z`);
 export const checkAvailabilityAPI = async(req,res) => {
     const {checkInDate , checkOutDate, room} = req.body;
     try {
+        if (!mongoose.isValidObjectId(room)) {
+            return res.status(400).json({ success: false, message: "Invalid room ID." });
+        }
+
         const validationError = validateBookingDates(checkInDate, checkOutDate, 1);
         if (validationError) {
             return res.status(400).json({success: false, message: validationError});
@@ -78,6 +83,10 @@ export const createBooking = async (req,res) => {
     const {room,guests,checkInDate, checkOutDate} = req.body;
     const user = req.user._id;
     try {
+        if (!mongoose.isValidObjectId(room)) {
+            return res.status(400).json({ success: false, message: "Invalid room ID." });
+        }
+
         const validationError = validateBookingDates(checkInDate, checkOutDate, guests);
         if (validationError) {
             return res.status(400).json({success: false, message: validationError});
@@ -198,7 +207,7 @@ export const getHotelBookings = async (req,res) => {
     try {
      const hotel = await Hotel.findOne({owner : req.user._id})
      if (!hotel){
-        return res.status(404).json({message : "Hotel not found"});
+        return res.status(404).json({success: false, message : "Hotel not found"});
      }
      const bookings = await Booking.find({hotel : hotel._id})
         .populate("room hotel")

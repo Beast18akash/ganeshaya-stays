@@ -8,12 +8,17 @@ const state = {
   hotels: new Map(),
   room: null,
   roomQuery: null,
+  roomByIdQueries: [],
   savedRooms: 0,
   bookings: [],
   bookingPopulate: [],
 };
 
 const Room = {
+  async findById(id) {
+    state.roomByIdQueries.push(id);
+    return null;
+  },
   async findOne(filter) {
     state.roomQuery = filter;
     if (
@@ -65,7 +70,11 @@ mock.module("../models/hotel.js", { exports: { default: Hotel } });
 mock.module("../models/booking.js", { exports: { default: Booking } });
 
 const { toggleRoomAvailability } = await import("../controllers/room.controller.js");
-const { getHotelBookings } = await import("../controllers/booking.controller.js");
+const {
+  checkAvailabilityAPI,
+  createBooking,
+  getHotelBookings,
+} = await import("../controllers/booking.controller.js");
 const { fileFilter } = await import("../middleware/upload.middleware.js");
 const escapeHtml = (await import("../utils/escapeHtml.js")).default;
 
@@ -86,6 +95,7 @@ beforeEach(() => {
   state.hotels = new Map();
   state.room = null;
   state.roomQuery = null;
+  state.roomByIdQueries = [];
   state.savedRooms = 0;
   state.bookings = [];
   state.bookingPopulate = [];
@@ -184,6 +194,50 @@ test("hotel bookings expose safe user fields and count only eligible revenue", a
     false
   );
   assert.equal(JSON.stringify(response.body).includes("hashed-password"), false);
+});
+
+test("availability check rejects an invalid room ID", async () => {
+  const response = makeResponse();
+
+  await checkAvailabilityAPI({ body: { room: "invalid-id" } }, response);
+
+  assert.equal(response.statusCode, 400);
+  assert.deepEqual(response.body, {
+    success: false,
+    message: "Invalid room ID.",
+  });
+  assert.deepEqual(state.roomByIdQueries, []);
+});
+
+test("booking creation rejects an invalid room ID", async () => {
+  const response = makeResponse();
+
+  await createBooking(
+    { body: { room: "invalid-id" }, user: { _id: "aaaaaaaaaaaaaaaaaaaaaaaa" } },
+    response
+  );
+
+  assert.equal(response.statusCode, 400);
+  assert.deepEqual(response.body, {
+    success: false,
+    message: "Invalid room ID.",
+  });
+  assert.deepEqual(state.roomByIdQueries, []);
+});
+
+test("hotel bookings return success false when the owner has no hotel", async () => {
+  const response = makeResponse();
+
+  await getHotelBookings(
+    { user: { _id: "aaaaaaaaaaaaaaaaaaaaaaaa" } },
+    response
+  );
+
+  assert.equal(response.statusCode, 404);
+  assert.deepEqual(response.body, {
+    success: false,
+    message: "Hotel not found",
+  });
 });
 
 test("upload filter rejects non-image MIME types", () => {
