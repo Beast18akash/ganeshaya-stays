@@ -208,7 +208,7 @@ export const getHotelBookings = async (req,res) => {
      const totalBookings = bookings.length;
     //  Total Revenue
     const totalRevenue = bookings.reduce((acc, booking) => {
-        if (booking.status === "cancelled" || ["failed", "expired"].includes(booking.paymentStatus)) {
+       if (booking.status === "cancelled" || (!booking.isPaid && booking.paymentMethod === "stripe")) {
             return acc;
         }
         return acc + booking.totalPrice;

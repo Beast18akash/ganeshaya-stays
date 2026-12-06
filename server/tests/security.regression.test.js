@@ -145,25 +145,36 @@ test("another hotel owner receives 404 when toggling someone else's room", async
   assert.deepEqual(state.roomQuery, { _id: roomId, hotel: otherHotelId });
 });
 
-test("hotel booking results populate only safe user fields", async () => {
+test("hotel bookings expose safe user fields and count only eligible revenue", async () => {
   const ownerId = "aaaaaaaaaaaaaaaaaaaaaaaa";
   const hotelId = "bbbbbbbbbbbbbbbbbbbbbbbb";
   state.hotels.set(ownerId, { _id: hotelId });
-  state.bookings = [{
-    totalPrice: 125,
+  const makeBooking = (overrides) => ({
+    totalPrice: 0,
     status: "confirmed",
-    paymentStatus: "paid",
+    paymentStatus: "pending",
+    isPaid: false,
+    paymentMethod: "stripe",
     user: {
       fullname: "Guest",
       email: "guest@example.test",
       password: "hashed-password",
     },
-  }];
+    ...overrides,
+  });
+  state.bookings = [
+    makeBooking({ totalPrice: 120, isPaid: true, paymentStatus: "paid" }),
+    makeBooking({ totalPrice: 40 }),
+    makeBooking({ totalPrice: 80, status: "cancelled", paymentMethod: "pay At Hotel" }),
+    makeBooking({ totalPrice: 75, paymentMethod: "pay At Hotel" }),
+  ];
   const response = makeResponse();
 
   await getHotelBookings({ user: { _id: ownerId } }, response);
 
   assert.equal(response.statusCode, 200);
+  assert.equal(response.body.dashboardData.totalBookings, 4);
+  assert.equal(response.body.dashboardData.totalRevenue, 195);
   assert.deepEqual(state.bookingPopulate, [
     ["room hotel", undefined],
     ["user", "fullname email"],
