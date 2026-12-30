@@ -15,7 +15,7 @@ const experiences = [
   {
     id: 'sunrise-ritual',
     category: 'Wellness & Spa',
-    duration: '90 minutes · Morning',
+    duration: 'Morning',
     title: 'The Sunrise Ritual',
     description: 'Welcome the day with a private yoga flow, guided breathwork, and a nourishing breakfast prepared just for you.',
     image: 'https://images.unsplash.com/photo-1545389336-cf090694435e?auto=format&fit=crop&w=1200&q=85',
@@ -27,7 +27,7 @@ const experiences = [
   {
     id: 'restorative-spa',
     category: 'Wellness & Spa',
-    duration: '2 hours · By appointment',
+    duration: 'By appointment',
     title: 'A Restorative Spa Escape',
     description: 'Unplug with a bespoke treatment designed around your needs, followed by a quiet moment to simply be.',
     image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=85',
@@ -39,7 +39,7 @@ const experiences = [
   {
     id: 'chef-table',
     category: 'Culinary & Dining',
-    duration: '3 hours · Evening',
+    duration: 'Evening',
     title: 'The Chef’s Private Table',
     description: 'Let a local chef bring the region to your table with a thoughtful menu inspired by market finds and family recipes.',
     image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=85',
@@ -51,7 +51,7 @@ const experiences = [
   {
     id: 'market-to-table',
     category: 'Culinary & Dining',
-    duration: 'Half day · Morning',
+    duration: 'Morning',
     title: 'Market to Table',
     description: 'Explore a neighborhood market with a culinary host, choose the day’s ingredients, then learn to make a local favorite.',
     image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=85',
@@ -63,7 +63,7 @@ const experiences = [
   {
     id: 'old-town-stories',
     category: 'Local Heritage',
-    duration: '2.5 hours · Flexible start',
+    duration: 'Flexible start',
     title: 'Old Town, Unhurried',
     description: 'See the familiar streets through a local storyteller’s eyes, discovering craft, architecture, and everyday rituals.',
     image: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=85',
@@ -75,7 +75,7 @@ const experiences = [
   {
     id: 'artisan-studio',
     category: 'Local Heritage',
-    duration: '2 hours · Afternoon',
+    duration: 'Afternoon',
     title: 'Meet the Makers',
     description: 'Spend an intimate afternoon with an artisan, learning the gestures and stories behind a treasured local craft.',
     image: 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1200&q=85',
@@ -87,7 +87,7 @@ const experiences = [
   {
     id: 'coastal-day',
     category: 'Private Excursions',
-    duration: 'Full day · By arrangement',
+    duration: 'By arrangement',
     title: 'A Day Along the Coast',
     description: 'Leave the itinerary to us: a private driver, tucked-away viewpoints, and a leisurely picnic beside the water.',
     image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1200&q=85',
@@ -99,7 +99,7 @@ const experiences = [
   {
     id: 'countryside',
     category: 'Private Excursions',
-    duration: 'Half day · Morning or afternoon',
+    duration: 'Morning or afternoon',
     title: 'The Quiet Countryside',
     description: 'Trade the busy streets for open landscapes, a gentle guided walk, and the kind of views that invite you to linger.',
     image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85',
@@ -144,7 +144,7 @@ const Experience = () => {
 
   const handleInquiry = (event) => {
     event.preventDefault()
-    toast.success('Your concierge request is noted. We look forward to helping you plan.')
+    toast.success('Demo only: concierge requests are not sent yet.')
     closeModal()
   }
 
@@ -167,10 +167,10 @@ const Experience = () => {
               Stay beautifully, experience deeply
             </p>
             <h1 className='font-playfair text-3xl leading-tight sm:text-4xl md:text-5xl md:leading-[1.08] lg:text-6xl'>
-              Curated Stays &amp; Signature Experiences
+              Experience Ideas
             </h1>
             <p className='mt-5 max-w-2xl text-base leading-7 text-white/85 md:text-lg'>
-              Thoughtful moments, local connections, and little luxuries—personally shaped around the way you love to travel.
+              Browse illustrative experience ideas. These activities are not services offered or bookable through this app.
             </p>
             <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
               <Link
@@ -181,11 +181,10 @@ const Experience = () => {
               </Link>
             </div>
           </div>
-          <div className='mt-12 grid max-w-3xl grid-cols-1 gap-4 border-t border-white/25 pt-6 sm:grid-cols-3 sm:gap-6'>
+          <div className='mt-12 grid max-w-3xl grid-cols-1 gap-4 border-t border-white/25 pt-6 sm:grid-cols-2 sm:gap-6'>
             {[
-              ['04', 'Signature pillars'],
-              ['24/7', 'Concierge care'],
-              ['100%', 'Tailored itineraries'],
+              ['04', 'Experience categories'],
+              ['08', 'Experience ideas'],
             ].map(([value, label]) => (
               <div key={label}>
                 <p className='font-playfair text-2xl text-amber-200'>{value}</p>
@@ -198,8 +197,8 @@ const Experience = () => {
 
       <section className='px-4 py-12 sm:px-6 md:px-16 md:py-16 lg:px-24 xl:px-32'>
         <Title
-          title='Moments Made Around You'
-          subTitle='From a restorative morning to a table set just for you, discover experiences that make a stay feel entirely your own.'
+          title='Ideas to Explore'
+          subTitle='These examples are for inspiration only; they are not available to book through the app.'
         />
         <div className='mt-8 flex flex-wrap justify-center gap-2' aria-label='Filter experiences by category'>
           {categories.map((category) => (
@@ -250,7 +249,7 @@ const Experience = () => {
                   onClick={() => setSelectedExperience(experience)}
                   className='mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#173449] transition hover:text-[#92734e]'
                 >
-                  Inquire / Add to Stay <span aria-hidden='true'>→</span>
+                  View idea <span aria-hidden='true'>→</span>
                 </button>
               </div>
             </article>
@@ -260,25 +259,25 @@ const Experience = () => {
 
       <section className='bg-[#f1eee7] px-4 py-14 sm:px-6 md:px-16 md:py-20 lg:px-24 xl:px-32'>
         <Title
-          title='Your Stay, Thoughtfully Orchestrated'
-          subTitle='A few simple steps bring the right details together, so all that is left to do is arrive.'
+          title='Booking a Room'
+          subTitle='Use the app to find a room, check dates, and complete payment.'
         />
         <div className='mx-auto mt-12 grid max-w-6xl gap-8 md:grid-cols-3 md:gap-10'>
           {[
             {
               number: '01',
-              title: 'Reserve Your Sanctuary',
-              description: 'Choose a room that feels like you. Every experience can be paired with any available stay.',
+              title: 'Find a Room',
+              description: 'Browse room listings and use search, filters, or sorting to find an option.',
             },
             {
               number: '02',
-              title: 'Tailor Your Itinerary',
-              description: 'Tell our concierge what you love, and we will help shape the details around your dates and pace.',
+              title: 'Check Availability',
+              description: 'Select your dates and check room availability before payment.',
             },
             {
               number: '03',
-              title: 'Arrive & Unwind',
-              description: 'We take care of the thoughtful touches, leaving you free to settle in and enjoy every moment.',
+              title: 'Pay Securely',
+              description: 'Complete payment on Stripe’s hosted checkout page.',
             },
           ].map((step) => (
             <article key={step.number} className='border-t border-[#c9c1b2] pt-5'>
@@ -295,13 +294,13 @@ const Experience = () => {
           <div className='max-w-2xl'>
             <p className='text-xs font-semibold uppercase tracking-[.2em] text-amber-200'>Your next chapter begins here</p>
             <h2 className='mt-3 font-playfair text-3xl md:text-4xl'>Find a stay that feels like it was waiting for you.</h2>
-            <p className='mt-3 text-sm leading-6 text-white/75'>Browse our available suites and let us help make the in-between moments unforgettable.</p>
+            <p className='mt-3 text-sm leading-6 text-white/75'>Browse the room listings and check availability for your dates.</p>
           </div>
           <Link
             to='/rooms'
             className='inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-3 rounded-full bg-amber-200 px-6 py-3 text-sm font-semibold text-[#173449] transition hover:bg-amber-100 md:w-auto'
           >
-            Browse Available Suites <span aria-hidden='true'>→</span>
+            Browse Rooms <span aria-hidden='true'>→</span>
           </Link>
         </div>
       </section>
@@ -335,7 +334,7 @@ const Experience = () => {
                 <p className='text-xs font-semibold uppercase tracking-[.14em] text-[#92734e]'>{selectedExperience.category} · {selectedExperience.duration}</p>
                 <h2 id='experience-modal-title' className='mt-2 font-playfair text-3xl text-gray-900'>{selectedExperience.title}</h2>
                 <p className='mt-3 text-sm leading-6 text-gray-600'>{selectedExperience.description}</p>
-                <h3 className='mt-6 font-semibold text-gray-800'>Your experience</h3>
+                <h3 className='mt-6 font-semibold text-gray-800'>Suggested outline</h3>
                 <ol className='mt-3 space-y-3'>
                   {selectedExperience.itinerary.map((item, index) => (
                     <li key={item} className='flex gap-3 text-sm leading-6 text-gray-600'>
@@ -344,7 +343,7 @@ const Experience = () => {
                     </li>
                   ))}
                 </ol>
-                <h3 className='mt-6 font-semibold text-gray-800'>Included</h3>
+                <h3 className='mt-6 font-semibold text-gray-800'>Possible details</h3>
                 <ul className='mt-2 space-y-1.5'>
                   {selectedExperience.includes.map((item) => (
                     <li key={item} className='text-sm text-gray-600'>✓ {item}</li>
@@ -353,8 +352,9 @@ const Experience = () => {
               </div>
 
               <form onSubmit={handleInquiry} className='rounded-xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6'>
-                <h3 className='font-playfair text-2xl text-gray-900'>Ask our concierge</h3>
-                <p className='mt-2 text-sm leading-6 text-gray-500'>Share a few details and we’ll help you plan around your stay.</p>
+                <h3 className='font-playfair text-2xl text-gray-900'>Experience inquiry demo</h3>
+                <p className='mt-2 text-sm leading-6 text-gray-500'>This form does not send an inquiry or arrange services.</p>
+                <p className='mt-2 text-sm leading-6 text-red-700'>Demo only: concierge requests are not sent yet.</p>
                 <label className='mt-5 block text-sm font-medium text-gray-700'>
                   Preferred date
                   <input
@@ -366,13 +366,11 @@ const Experience = () => {
                   />
                 </label>
                 <label className='mt-4 block text-sm font-medium text-gray-700'>
-                  Number of guests
+                  Group size
                   <input
                     type='number'
                     name='guests'
                     min='1'
-                    max='20'
-                    defaultValue='2'
                     required
                     className='mt-1.5 w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none transition focus:border-[#92734e]'
                   />
@@ -390,9 +388,9 @@ const Experience = () => {
                   type='submit'
                   className='mt-5 w-full rounded-lg bg-[#173449] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#244b61]'
                 >
-                  Send Concierge Request
+                  Submit Demo Inquiry
                 </button>
-                <p className='mt-3 text-center text-xs text-gray-400'>No booking is made until your stay details are confirmed.</p>
+                <p className='mt-3 text-center text-xs text-gray-400'>Submitting this form does not create a booking.</p>
               </form>
             </div>
           </section>

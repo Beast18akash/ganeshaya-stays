@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { assets, facilityIcons, roomCommonData } from '../assets/uiAssets'
-import StarRating from '../components/StarRating'
 import api from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
@@ -135,12 +134,6 @@ const RoomDetails = () => {
       {/* Room Details */}
       <div className='flex flex-col md:flex-row items-start md:items-center gap-2'>
         <h1 className='text-3xl md:text-4xl font-playfair'>{room.hotel.name}<span className='font-inter text-sm'>({room.roomType})</span></h1>
-        <p className='text-xs font-inter py-1.5 px-3 text-white bg-orange-500 rounded-full'>20% OFF</p>
-      </div>
-      {/* Room Rating */}
-      <div className='flex items-center gap-1 mt-2'>
-      <StarRating/>
-      <p className='ml-2'>200+ reviews</p>
       </div>
 {/*  Room Address */}
 <div className='flex items-center gap-1 text-gray-500 mt-2'>
@@ -167,7 +160,7 @@ const RoomDetails = () => {
 {/* Room Highlights */}
 <div className='flex flex-col md:flex-row md:justify-between mt-10'>
   <div className='flex flex-col '>
-    <h1 className='text-3xl md:text-4xl font-playfair'>Experience Luxury Like Never Before</h1>
+    <h1 className='text-3xl md:text-4xl font-playfair'>Room Amenities</h1>
     <div className='flex-wrap items-center mt-3 mb-6 gap-4'>
       {room.amenities.map((item,index)=>(
         <div key ={index} className='flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100'>
@@ -218,22 +211,14 @@ const RoomDetails = () => {
   ))}
 </div>
 
-<div>
-  <p className='max-w-3xl  border-y border-gray-300 my-15 py-10 text-gray-500'>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Culpa nam excepturi animi fuga omnis iusto dolores repellat accusamus obcaecati, quasi ipsum, sunt dicta odio necessitatibus veniam repellendus, non ipsam quibusdam. Ut mollitia, dolorem quasi voluptatum cum qui atque, perferendis soluta veniam dolorum placeat quidem enim quod! Iusto nam explicabo amet perspiciatis fugit tempora deleniti sapiente ab!</p>
-</div>
 {/* Hosted By */}
 <div className='flex flex-col items-start gap-0'>
   <div className='flex -gap-4'>
     <img src={room.hotel.owner.profilePicture || assets.userIcon} alt = " Host" className='h-14 w-14 md:h-18 md:w-18 rounded-full'/>
     <div>
       <p className='text-lg md:text-xl'>Hosted By {room.hotel.name}</p>
-      <div className='flex items-center mt-1'>
-        <StarRating/>
-        <p className='ml-2'>200+ Reviews</p>
-      </div>
     </div>
   </div>
-<button className='px-6 py-2.5 mt-4 rounded text-white bg-primary hover:bg-primary-dull trnasition-all cursor-pointer'>Contact Now</button>
 </div>
 
     </div>

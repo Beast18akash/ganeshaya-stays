@@ -17,7 +17,7 @@
 
 </div>
 
-Ganeshaya Stays is a MERN application for browsing hotel rooms and booking dates online. Guests can check availability and pay through Stripe Checkout. Hotel owners can register a property, manage its rooms, and review booking activity. The repository includes the React client, Express API, MongoDB models, external-service integrations, and Azure deployment workflows.
+Ganeshaya Stays is a MERN application for browsing hotel rooms and booking dates online. Guests can check availability and pay through Stripe Checkout. Hotel owners can register a property, manage its rooms, and view booking activity. The repository includes the React client, Express API, MongoDB models, external-service integrations, and Azure deployment workflows.
 
 ## Features
 
@@ -236,8 +236,8 @@ One occupancy-capacity test is intentionally skipped: the room schema has no gue
 
 - Room guest capacity (`maxGuests`) is not modeled or enforced.
 - Guest cancellation and payment refunds are not implemented.
-- Owners can review booking data but cannot manage bookings from an owner-side workflow.
-- There is no persisted review model or review API; current rating and testimonial content is static presentation copy.
+- Owners can view booking data but cannot manage bookings from an owner-side workflow.
+- There is no review or rating system.
 - `GET /api/rooms` returns the available room list without pagination.
 - Some controller-local 500 handlers (including user reads and payment-status reads) still return `error.message`; the final Express error handler only sanitizes errors forwarded to it.
 
@@ -252,7 +252,6 @@ One occupancy-capacity test is intentionally skipped: the room schema has no gue
 
 - [Open the live demo](https://ganeshayastays.is-a-dev.site).
 - For a test-mode backend configured with a Stripe `sk_test_...` key and a matching webhook secret, use card `4242 4242 4242 4242`, any future expiry date, and any CVC. The repository's `.env.example` contains a test-key placeholder; the deployed demo's Stripe key mode is not verifiable from the repository.
-- Demo account: `<add credentials here>`
 
 ## Screenshots
 

@@ -5,8 +5,8 @@ import Title from '../components/Title'
 const pillars = [
   {
     number: '01',
-    title: 'Thoughtful Architecture & Design',
-    description: 'Spaces with a sense of place—considered materials, natural light, and details that make it easy to feel at home.',
+    title: 'Room Discovery',
+    description: 'Browse room listings, search by destination, and use filters and sorting to narrow your options.',
     icon: (
       <>
         <path d='M3 10.5 12 3l9 7.5' />
@@ -17,8 +17,8 @@ const pillars = [
   },
   {
     number: '02',
-    title: 'Authentic Local Culture',
-    description: 'Rooted in the neighborhoods we love, our stays open the door to local makers, flavors, and everyday rituals.',
+    title: 'Availability Checks',
+    description: 'Check room availability for your selected dates before starting payment.',
     icon: (
       <>
         <circle cx='12' cy='12' r='9' />
@@ -28,8 +28,8 @@ const pillars = [
   },
   {
     number: '03',
-    title: 'Seamless, Secure Booking',
-    description: 'A straightforward booking journey with secure checkout, clear stay details, and thoughtful support when you need it.',
+    title: 'Hosted Checkout',
+    description: 'Payment is handled on Stripe’s hosted checkout page.',
     icon: (
       <>
         <rect x='4' y='10' width='16' height='11' rx='2' />
@@ -39,8 +39,8 @@ const pillars = [
   },
   {
     number: '04',
-    title: 'Personalized Guest Care',
-    description: 'From the first question to the final morning, our team brings a warm, attentive touch to every part of your stay.',
+    title: 'Booking Confirmation',
+    description: 'A confirmation email is sent after your payment is confirmed.',
     icon: (
       <>
         <path d='M20.8 8.7c0 5.1-8.8 11.1-8.8 11.1S3.2 13.8 3.2 8.7A4.7 4.7 0 0 1 12 6.3a4.7 4.7 0 0 1 8.8 2.4Z' />
@@ -53,11 +53,11 @@ const pillars = [
 const faqs = [
   {
     question: 'What are the usual check-in and check-out times?',
-    answer: 'Arrival and departure times depend on the property. Your exact times and check-in instructions are shared with your booking details. If you need flexibility, let us know and we will check what can be arranged.',
+    answer: 'Check-in and check-out dates are selected on the room page. The app does not currently provide property-specific arrival times or check-in instructions.',
   },
   {
     question: 'Can you help me plan experiences during my stay?',
-    answer: 'Absolutely. Browse the curated experiences on our Experience page and send a concierge inquiry with your preferred date and group size. The team can help confirm availability and tailor the details.',
+    answer: 'The Experience page contains illustrative ideas only. Its inquiry form is a demo and does not send requests.',
   },
   {
     question: 'Is payment handled securely?',
@@ -65,11 +65,11 @@ const faqs = [
   },
   {
     question: 'What if I need to change or cancel my stay?',
-    answer: 'Cancellation and change terms vary by property and rate. Review the terms shown for your selected stay before completing your booking; those terms determine the options available afterward.',
+    answer: 'Booking changes and cancellations are not currently available in the app.',
   },
   {
     question: 'Can you accommodate special requests?',
-    answer: 'Share your needs or preferences with us as early as you can. We will do our best to coordinate with the property, and will confirm what can be accommodated.',
+    answer: 'The booking form collects dates and guest count. Special requests are not currently supported.',
   },
 ]
 
@@ -94,7 +94,7 @@ const About = () => {
               Where Timeless Indian Warmth Meets Modern Sanctuary
             </h1>
             <p className='mt-5 max-w-2xl text-base leading-7 text-white/85 md:text-lg'>
-              We believe the best stays do more than give you somewhere to sleep. They make you feel welcomed, grounded, and connected to the place around you.
+              Browse room details, check availability for your dates, and complete payment through hosted Stripe Checkout.
             </p>
             <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
               <Link
@@ -123,13 +123,13 @@ const About = () => {
             </h2>
             <div className='mt-6 space-y-4 text-sm leading-7 text-gray-600 md:text-base'>
               <p>
-                Ganeshaya Stays began with a simple vision: to bring together intimate, design-forward boutique stays and private villas that feel genuinely connected to their surroundings.
+                Ganeshaya Stays is a hotel-room booking app with tools for guests and hotel owners.
               </p>
               <p>
-                We look for places with character—where architecture invites you to slow down, where local details have meaning, and where the small things are considered before you arrive.
+                Guests can search room listings, filter and sort results, and review room details before booking.
               </p>
               <p>
-                Inspired by the generous warmth of Indian hospitality and shaped for the way we travel today, we bring care, clarity, and a personal touch to every journey.
+                Hotel owners can register a property, manage rooms, and view booking activity.
               </p>
             </div>
             <Link to='/rooms' className='mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#173449] transition hover:text-[#92734e]'>
@@ -154,23 +154,21 @@ const About = () => {
                 className='aspect-[5/3] w-full object-cover'
               />
             </div>
-            <blockquote className='absolute left-0 top-6 max-w-[190px] rounded-xl bg-white/95 p-4 shadow-lg sm:top-10 sm:max-w-[220px] sm:p-5'>
-              <span className='font-playfair text-3xl leading-none text-[#92734e]' aria-hidden='true'>“</span>
-              <p className='mt-1 font-playfair text-base leading-snug text-[#173449] sm:text-lg'>
-                The most memorable luxury is feeling truly looked after.
+            <div className='absolute left-0 top-6 max-w-[190px] rounded-xl bg-white/95 p-4 shadow-lg sm:top-10 sm:max-w-[220px] sm:p-5'>
+              <p className='font-playfair text-base leading-snug text-[#173449] sm:text-lg'>
+                Check room details and availability before booking.
               </p>
-            </blockquote>
+            </div>
           </div>
         </div>
       </section>
 
       <section className='bg-[#f1eee7] px-4 py-10 sm:px-6 md:px-16 md:py-14 lg:px-24 xl:px-32'>
-        <div className='mx-auto grid max-w-6xl grid-cols-2 gap-y-8 md:grid-cols-4 md:gap-6'>
+        <div className='mx-auto grid max-w-6xl grid-cols-1 gap-y-8 sm:grid-cols-3 md:gap-6'>
           {[
-            ['25+', 'Curated properties'],
-            ['98%', 'Guest satisfaction'],
-            ['24/7', 'Dedicated concierge'],
-            ['4.9★', 'Average guest rating'],
+            ['3', 'Sign-in methods'],
+            ['2', 'User roles'],
+            ['Stripe', 'Hosted checkout'],
           ].map(([value, label]) => (
             <div key={label} className='text-center'>
               <p className='font-playfair text-3xl text-[#173449] md:text-4xl'>{value}</p>
@@ -182,8 +180,8 @@ const About = () => {
 
       <section className='px-4 py-14 sm:px-6 md:px-16 md:py-20 lg:px-24 xl:px-32'>
         <Title
-          title='The Care Behind Every Stay'
-          subTitle='Our hospitality is built on thoughtful choices, genuine connections, and the confidence that someone is there when you need them.'
+          title='Tools for Planning Your Stay'
+          subTitle='Explore room listings, check availability, and pay through Stripe Checkout.'
         />
         <div className='mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4'>
           {pillars.map((pillar) => (
